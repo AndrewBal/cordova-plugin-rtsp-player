@@ -1,0 +1,300 @@
+<template>
+    <div class="page live-page" data-name="live">
+        <!-- Navbar -->
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="f7-icons">chevron_left</i>
+                    </a>
+                </div>
+                <div class="title">Live Stream</div>
+                <div class="right"></div>
+            </div>
+        </div>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            <div class="live-launcher">
+                <div class="launcher-content">
+                    <i class="f7-icons launcher-icon">video_fill</i>
+                    <h2>DashCam Live View</h2>
+                    <p class="launcher-description">
+                        View live stream from your dashcam with full controls
+                    </p>
+                    
+                    <!-- Connection Status -->
+                    <div class="connection-status {{#if IsConnected}}connected{{else}}disconnected{{/if}}">
+                        <i class="f7-icons">{{#if IsConnected}}wifi{{else}}wifi_slash{{/if}}</i>
+                        <span>{{ConnectionStatus}}</span>
+                    </div>
+                    
+                    <!-- Launch Button -->
+                    {{#if IsConnected}}
+                    <a href="#" class="btn-cs" @click="launchPlayer">
+                        <i class="f7-icons">play_fill</i>
+                        <span>Start Live View</span>
+                    </a>
+                    {{else}}
+                    <a href="#" class="btn-cs btn-cs-disabled" @click="openWifiSettings">
+                        <i class="f7-icons">wifi</i>
+                        <span>Connect to DashCam</span>
+                    </a>
+                    {{/if}}
+                    
+                    <!-- Info -->
+                    <div class="launcher-info">
+                        <p><strong>Front Camera:</strong> {{FrontUrl}}</p>
+                        {{#if RearUrl}}
+                        <p><strong>Rear Camera:</strong> {{RearUrl}}</p>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style>
+    .live-page .page-content {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
+    
+    .live-launcher {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100%;
+        padding: 20px;
+    }
+    
+    .launcher-content {
+        text-align: center;
+        max-width: 320px;
+    }
+    
+    .launcher-icon {
+        font-size: 80px;
+        color: rgba(255,255,255,0.3);
+        margin-bottom: 20px;
+    }
+    
+    .launcher-content h2 {
+        color: white;
+        font-size: 24px;
+        margin: 0 0 10px 0;
+    }
+    
+    .launcher-description {
+        color: rgba(255,255,255,0.6);
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+    
+    .connection-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+    
+    .connection-status.connected {
+        background: rgba(76, 217, 100, 0.2);
+        color: #4cd964;
+    }
+    
+    .connection-status.disconnected {
+        background: rgba(255, 59, 48, 0.2);
+        color: #ff3b30;
+    }
+    
+    .connection-status i {
+        font-size: 18px;
+    }
+    
+    .live-page .btn-cs {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 15px 40px;
+        font-size: 16px;
+        margin-bottom: 30px;
+    }
+    
+    .live-page .btn-cs i {
+        font-size: 20px;
+    }
+    
+    .live-page .btn-cs-disabled {
+        opacity: 0.6;
+        background: linear-gradient(135deg, #666 0%, #888 100%);
+    }
+    
+    .launcher-info {
+        color: rgba(255,255,255,0.4);
+        font-size: 11px;
+        text-align: left;
+        background: rgba(0,0,0,0.2);
+        padding: 15px;
+        border-radius: 10px;
+    }
+    
+    .launcher-info p {
+        margin: 5px 0;
+        word-break: break-all;
+    }
+</style>
+
+<script>
+    return {
+        data: function() {
+            var isConnected = AppStore.state.isConnected;
+            return {
+                IsConnected: isConnected,
+                ConnectionStatus: isConnected ? 'Connected to DashCam' : 'Not connected',
+                FrontUrl: AppStore.getStreamUrl('front'),
+                RearUrl: AppStore.getStreamUrl('rear'),
+                CurrentCamera: AppStore.state.currentCamera || 'front'
+            };
+        },
+        methods: {
+            launchPlayer: function() {
+                var self = this;
+                
+                console.log('[Live] Launching RTSP player with controls');
+                
+                if (!window.RtspPlayer) {
+                    self.$app.toast.show({
+                        text: 'RTSP Player not available',
+                        position: 'center',
+                        closeTimeout: 2000
+                    });
+                    return;
+                }
+                
+                // Launch player with full UI
+                window.RtspPlayer.playWithControls({
+                    frontUrl: AppStore.getStreamUrl('front'),
+                    rearUrl: AppStore.getStreamUrl('rear'),
+                    initialCamera: self.CurrentCamera,
+                    title: 'DashCam Live',
+                    apiBaseUrl: DashCamAPI.baseUrl, // Pass API base URL for photo capture
+                    
+                    // Photo callbacks - photo is now taken directly by the plugin
+                    onPhoto: function() {
+                        console.log('[Live] Photo capture initiated');
+                    },
+                    
+                    onPhotoSuccess: function() {
+                        console.log('[Live] Photo saved successfully');
+                        // Optionally refresh gallery or show notification
+                    },
+                    
+                    onPhotoFailed: function() {
+                        console.log('[Live] Photo capture failed');
+                    },
+                    
+                    // Record start callback
+                    onRecordStart: function() {
+                        console.log('[Live] Record start requested from player');
+                        if (!AppStore.state.isRecording) {
+                            self.$app.methods.toggleRecording();
+                        }
+                    },
+                    
+                    // Record stop callback
+                    onRecordStop: function() {
+                        console.log('[Live] Record stop requested from player');
+                        if (AppStore.state.isRecording) {
+                            self.$app.methods.toggleRecording();
+                        }
+                    },
+                    
+                    // Camera switch callback
+                    onCameraSwitch: function(data) {
+                        console.log('[Live] Camera switched to:', data.camera);
+                        AppStore.state.currentCamera = data.camera;
+                        self.$setState({
+                            CurrentCamera: data.camera
+                        });
+                    },
+                    
+                    // Orientation change callback
+                    onOrientationChange: function(data) {
+                        console.log('[Live] Orientation changed, landscape:', data.isLandscape);
+                    }
+                },
+                function(status) {
+                    // Status callback
+                    console.log('[Live] Player status:', status);
+                    
+                    if (status === 'CLOSED') {
+                        // Player closed, refresh state
+                        self.$setState({
+                            IsConnected: AppStore.state.isConnected,
+                            ConnectionStatus: AppStore.state.isConnected ? 'Connected to DashCam' : 'Not connected'
+                        });
+                    }
+                },
+                function(error) {
+                    // Error callback
+                    console.error('[Live] Player error:', error);
+                    self.$app.toast.show({
+                        text: 'Stream error: ' + error,
+                        position: 'center',
+                        closeTimeout: 3000
+                    });
+                });
+            },
+            
+            openWifiSettings: function() {
+                console.log('[Live] Opening WiFi settings');
+                
+                if (window.cordova && window.cordova.plugins && window.cordova.plugins.settings) {
+                    window.cordova.plugins.settings.open('wifi', 
+                        function() {
+                            console.log('[Live] WiFi settings opened');
+                        },
+                        function(error) {
+                            console.error('[Live] Error opening WiFi settings:', error);
+                        }
+                    );
+                } else {
+                    this.$app.toast.show({
+                        text: 'Please connect to DashCam WiFi manually',
+                        position: 'center',
+                        closeTimeout: 3000
+                    });
+                }
+            }
+        },
+        on: {
+            pageInit: function(e, page) {
+                var self = this;
+                console.log('[Live] Page initialized');
+                
+                // Update connection status periodically
+                self.connectionCheckInterval = setInterval(function() {
+                    var isConnected = AppStore.state.isConnected;
+                    if (self.IsConnected !== isConnected) {
+                        self.$setState({
+                            IsConnected: isConnected,
+                            ConnectionStatus: isConnected ? 'Connected to DashCam' : 'Not connected'
+                        });
+                    }
+                }, 2000);
+            },
+            pageBeforeRemove: function() {
+                console.log('[Live] Page closing');
+                if (this.connectionCheckInterval) {
+                    clearInterval(this.connectionCheckInterval);
+                }
+            }
+        }
+    };
+</script>

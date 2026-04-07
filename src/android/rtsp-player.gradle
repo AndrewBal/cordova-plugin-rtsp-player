@@ -1,0 +1,32 @@
+// ExoPlayer Media3 dependencies for RTSP playback
+// Compatible with cordova-android 14.x and AGP 8.x
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    // Media3 ExoPlayer core
+    implementation 'androidx.media3:media3-exoplayer:1.2.1'
+    
+    // Media3 RTSP support - critical for RTSP streams
+    implementation 'androidx.media3:media3-exoplayer-rtsp:1.2.1'
+    
+    // Media3 UI components (PlayerView, controls)
+    implementation 'androidx.media3:media3-ui:1.2.1'
+    
+    // AppCompat for Activity theme
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}
+
+android {
+    defaultConfig {
+        minSdkVersion 21
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        id="cordova-plugin-rtsp-player"
+        version="2.1.0">
+    
+    <name>RTSP Player</name>
+    <description>Cordova plugin for playing RTSP streams using ExoPlayer Media3 with full UI controls and dashcam API integration</description>
+    <license>MIT</license>
+    <keywords>cordova,rtsp,exoplayer,media3,streaming,video,dashcam</keywords>
+    
+    <engines>
+        <engine name="cordova-android" version=">=10.0.0" />
+    </engines>
+    
+    <js-module src="www/RtspPlayer.js" name="RtspPlayer">
+        <clobbers target="window.RtspPlayer" />
+    </js-module>
+    
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="RtspPlayer">
+                <param name="android-package" value="com.cordova.rtspplayer.RtspPlayerPlugin" />
+            </feature>
+        </config-file>
+        
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+        </config-file>
+        
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <activity 
+                android:name="com.cordova.rtspplayer.RtspPlayerActivity"
+                android:theme="@style/Theme.AppCompat.NoActionBar"
+                android:configChanges="orientation|screenSize|keyboardHidden"
+                android:screenOrientation="portrait"
+                android:exported="false" />
+        </config-file>
+        
+        <!-- ExoPlayer Media3 dependencies -->
+        <framework src="src/android/rtsp-player.gradle" custom="true" type="gradleReference" />
+        
+        <!-- Java source files -->
+        <source-file src="src/android/RtspPlayerPlugin.java" target-dir="src/com/cordova/rtspplayer" />
+        <source-file src="src/android/RtspPlayerActivity.java" target-dir="src/com/cordova/rtspplayer" />
+        
+        <!-- Layout -->
+        <source-file src="src/android/res/layout/activity_rtsp_player.xml" target-dir="res/layout" />
+        
+        <!-- Drawables -->
+        <source-file src="src/android/res/drawable/bg_button_rounded.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/bg_gradient_bottom.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/bg_control_button.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/bg_record_button.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/bg_record_button_active.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/bg_recording_dot.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/ic_close.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/ic_photo.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/ic_record.xml" target-dir="res/drawable" />
+        <source-file src="src/android/res/drawable/ic_fullscreen.xml" target-dir="res/drawable" />
+    </platform>
+</plugin>

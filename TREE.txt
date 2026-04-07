@@ -1,0 +1,27 @@
+/ (project root)
+
+package.json
+plugin.xml
+example/
+    live.html
+src/
+    android/
+        rtsp-player.gradle
+        RtspPlayerActivity.java
+        RtspPlayerPlugin.java
+        res/
+            drawable/
+                bg_button_rounded.xml
+                bg_control_button.xml
+                bg_gradient_bottom.xml
+                bg_record_button_active.xml
+                bg_record_button.xml
+                bg_recording_dot.xml
+                ic_close.xml
+                ic_fullscreen.xml
+                ic_photo.xml
+                ic_record.xml
+            layout/
+                activity_rtsp_player.xml
+www/
+    RtspPlayer.js

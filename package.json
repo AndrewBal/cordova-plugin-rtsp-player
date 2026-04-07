@@ -1,0 +1,45 @@
+{
+  "name": "cordova-plugin-rtsp-player",
+  "version": "2.2.0",
+  "description": "Cordova plugin for playing RTSP streams with full UI controls and dashcam API integration. Uses ExoPlayer Media3 on Android and MobileVLCKit on iOS.",
+  "cordova": {
+    "id": "cordova-plugin-rtsp-player",
+    "platforms": [
+      "android",
+      "ios"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/user/cordova-plugin-rtsp-player.git"
+  },
+  "keywords": [
+    "cordova",
+    "rtsp",
+    "exoplayer",
+    "vlc",
+    "media3",
+    "streaming",
+    "video",
+    "dashcam",
+    "ios",
+    "android",
+    "ecosystem:cordova",
+    "cordova-android",
+    "cordova-ios"
+  ],
+  "author": "QuikVizn",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/user/cordova-plugin-rtsp-player/issues"
+  },
+  "homepage": "https://github.com/user/cordova-plugin-rtsp-player#readme",
+  "engines": {
+    "cordovaDependencies": {
+      "1.0.0": {
+        "cordova-android": ">=10.0.0",
+        "cordova-ios": ">=6.0.0"
+      }
+    }
+  }
+}
